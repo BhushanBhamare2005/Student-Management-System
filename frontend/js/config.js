@@ -1,0 +1,1 @@
+window.STUDENT_API_URL = window.STUDENT_API_URL || window.location.origin;

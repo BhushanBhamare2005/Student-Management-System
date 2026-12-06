@@ -1,0 +1,102 @@
+{
+  "info": {
+    "_postman_id": "4e2bc968-72bb-49a4-b60e-f540412fd3c8",
+    "name": "Smart Student Management API",
+    "description": "CRUD, query, dashboard and validation checks for the MongoDB-backed student API. Select the Local environment; run Health and Get Departments before Create Student.\n\nExpected response examples:\nCreate (201): {\"success\":true,\"message\":\"Student created successfully.\",\"data\":{\"_id\":\"<mongo-id>\",\"studentId\":\"SSM-2026-A1B2C3\",\"fullName\":\"Postman Student\",\"email\":\"postman.student@example.edu\"}}\nList (200): {\"success\":true,\"data\":[{\"_id\":\"<mongo-id>\",\"studentId\":\"SSM-2026-A1B2C3\"}],\"pagination\":{\"page\":1,\"limit\":10,\"total\":1,\"pages\":1}}\nValidation (400): {\"success\":false,\"message\":\"Please correct the highlighted fields.\",\"errors\":[{\"field\":\"fullName\",\"message\":\"Path `fullName` is required.\"}]}\nDuplicate (409): {\"success\":false,\"message\":\"email is already in use.\"}\nDatabase unavailable (503): {\"success\":false,\"status\":\"database unavailable\",\"database\":0}",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/health" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Database is ready', () => pm.response.to.have.status(200));", "pm.test('Health response is JSON', () => pm.response.to.be.json);"], "type": "text/javascript" } }]
+    },
+    {
+      "name": "Manual negative - Health while database is unavailable",
+      "description": "Stop MongoDB or use an unreachable MONGODB_URI, then run the backend and send this request. This is intentionally a manual check and expects HTTP 503; do not include it in the normal connected collection run.",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/health" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Database unavailable is reported', () => pm.response.to.have.status(503));", "pm.test('Health response says database unavailable', () => pm.expect(pm.response.json().status).to.eql('database unavailable'));"], "type": "text/javascript" } }]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        {
+          "name": "Get Departments (saves first department ID)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/departments" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Departments listed', () => pm.response.to.have.status(200));", "const data = pm.response.json().data;", "if (data.length) pm.environment.set('departmentId', data[0]._id);", "pm.test('Response contains department data', () => pm.expect(data).to.be.an('array'));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Create Department",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"School of Environmental Studies\",\n  \"code\": \"ENV\",\n  \"description\": \"Environmental research and sustainability.\",\n  \"courses\": [\"Environmental Science\", \"Sustainability\"]\n}" }, "url": "{{baseUrl}}/api/departments" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Department created', () => pm.response.to.have.status(201));"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "Create Student",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Postman Student\",\n  \"email\": \"{{studentEmail}}\",\n  \"mobile\": \"+1 555 014 2299\",\n  \"gender\": \"Prefer not to say\",\n  \"dateOfBirth\": \"2004-04-15\",\n  \"address\": \"15 Test Avenue\",\n  \"city\": \"Portland\",\n  \"state\": \"Oregon\",\n  \"pinCode\": \"97201\",\n  \"department\": \"{{departmentId}}\",\n  \"course\": \"Computer Science\",\n  \"academicYear\": \"2025-26\",\n  \"semester\": 2,\n  \"admissionDate\": \"2025-08-20\",\n  \"status\": \"Active\",\n  \"parentName\": \"Taylor Student\",\n  \"parentContact\": \"+1 555 018 3322\",\n  \"emergencyContact\": \"+1 555 019 4422\",\n  \"attendanceRate\": 92\n}" }, "url": "{{baseUrl}}/api/students" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Student created', () => pm.response.to.have.status(201));", "const data = pm.response.json().data;", "pm.environment.set('studentMongoId', data._id);", "pm.test('Generated student ID returned', () => pm.expect(data.studentId).to.match(/^SSM-/));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Get All Students (search, filters, sort, paging supported)",
+          "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/students?page=1&limit=10&sort=name&order=asc", "host": ["{{baseUrl}}"], "path": ["api", "students"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "sort", "value": "name" }, { "key": "order", "value": "asc" }] } },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Students listed', () => pm.response.to.have.status(200));", "pm.test('Pagination is returned', () => pm.expect(pm.response.json().pagination).to.have.property('pages'));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Get Student by ID",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/students/{{studentMongoId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Student found', () => pm.response.to.have.status(200));"] , "type": "text/javascript" } }]
+        },
+        {
+          "name": "Update Student",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"Inactive\",\n  \"attendanceRate\": 80\n}" }, "url": "{{baseUrl}}/api/students/{{studentMongoId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Student updated', () => pm.response.to.have.status(200));", "pm.test('Updated status returned', () => pm.expect(pm.response.json().data.status).to.eql('Inactive'));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Search Students",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/students/search?q=Postman" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Search succeeds', () => pm.response.to.have.status(200));"] , "type": "text/javascript" } }]
+        },
+        {
+          "name": "Dashboard Statistics",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/students/stats" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Stats returned', () => pm.response.to.have.status(200));", "pm.test('Stats are database-backed aggregates', () => pm.expect(pm.response.json().data).to.have.property('charts'));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Negative - Missing required fields",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"missing.fields@example.edu\"\n}" }, "url": "{{baseUrl}}/api/students" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Validation error returned', () => pm.response.to.have.status(400));", "pm.test('Meaningful validation response', () => pm.expect(pm.response.json()).to.have.property('errors'));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Negative - Invalid email",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Invalid Email\",\n  \"email\": \"not-an-email\",\n  \"mobile\": \"+1 555 014 2200\",\n  \"gender\": \"Female\",\n  \"dateOfBirth\": \"2004-04-15\",\n  \"address\": \"15 Test Avenue\",\n  \"city\": \"Portland\",\n  \"state\": \"Oregon\",\n  \"pinCode\": \"97201\",\n  \"department\": \"{{departmentId}}\",\n  \"course\": \"Computer Science\",\n  \"academicYear\": \"2025-26\",\n  \"semester\": 2,\n  \"admissionDate\": \"2025-08-20\",\n  \"status\": \"Active\",\n  \"parentName\": \"Taylor Student\",\n  \"parentContact\": \"+1 555 018 3322\",\n  \"emergencyContact\": \"+1 555 019 4422\"\n}" }, "url": "{{baseUrl}}/api/students" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Invalid email is rejected', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Negative - Duplicate email",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Duplicate Email\",\n  \"email\": \"{{studentEmail}}\",\n  \"mobile\": \"+1 555 014 2201\",\n  \"gender\": \"Female\",\n  \"dateOfBirth\": \"2004-04-15\",\n  \"address\": \"15 Test Avenue\",\n  \"city\": \"Portland\",\n  \"state\": \"Oregon\",\n  \"pinCode\": \"97201\",\n  \"department\": \"{{departmentId}}\",\n  \"course\": \"Computer Science\",\n  \"academicYear\": \"2025-26\",\n  \"semester\": 2,\n  \"admissionDate\": \"2025-08-20\",\n  \"status\": \"Active\",\n  \"parentName\": \"Taylor Student\",\n  \"parentContact\": \"+1 555 018 3322\",\n  \"emergencyContact\": \"+1 555 019 4422\"\n}" }, "url": "{{baseUrl}}/api/students" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Duplicate email conflict returned', () => pm.response.to.have.status(409));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Negative - Invalid MongoDB ID",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/students/not-a-mongo-id" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Invalid ID rejected', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Delete Student",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/students/{{studentMongoId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Student deleted', () => pm.response.to.have.status(200));"] , "type": "text/javascript" } }]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "departmentId", "value": "" },
+    { "key": "studentMongoId", "value": "" },
+    { "key": "studentEmail", "value": "postman.student@example.edu" }
+  ]
+}

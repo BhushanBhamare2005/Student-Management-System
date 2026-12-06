@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d3b">
+  <meta name="description" content="Student administration workspace">
+  <title>MITAOE | Student Administration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/api.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="MITAOE dashboard">
+        <span class="brand-mark"><i class="fa-solid fa-compass-drafting"></i></span>
+        <span class="brand-copy"><strong>MITAOE</strong><small>COLLEGE ADMIN</small></span>
+      </a>
+      <div class="campus-select"><span class="campus-symbol">M</span><span><strong>MITAOE College</strong><small>Administration</small></span><i class="fa-solid fa-chevron-down"></i></div>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#dashboard" data-view="dashboard" class="nav-item active"><i class="fa-solid fa-chart-pie"></i><span>Overview</span></a>
+        <a href="#students" data-view="students" class="nav-item"><i class="fa-solid fa-users"></i><span>All students</span><span class="nav-count" id="navStudentCount">—</span></a>
+        <button type="button" class="nav-item" id="navAddStudent"><i class="fa-solid fa-user-plus"></i><span>Add student</span><i class="fa-solid fa-arrow-up-right-from-square nav-trailing"></i></button>
+        <a href="#departments" data-view="departments" class="nav-item"><i class="fa-solid fa-building-columns"></i><span>Departments</span></a>
+        <a href="#courses" data-view="courses" class="nav-item"><i class="fa-solid fa-book-open"></i><span>Courses</span></a>
+        <a href="#attendance" data-view="attendance" class="nav-item"><i class="fa-regular fa-calendar-check"></i><span>Attendance</span></a>
+        <a href="#reports" data-view="reports" class="nav-item"><i class="fa-solid fa-chart-column"></i><span>Reports</span></a>
+      </nav>
+      <p class="nav-caption secondary-caption">PREFERENCES</p>
+      <nav class="main-nav" aria-label="Preferences">
+        <a href="#settings" data-view="settings" class="nav-item"><i class="fa-solid fa-sliders"></i><span>Settings</span></a>
+        <button type="button" class="nav-item logout-link" id="logoutButton"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sign out</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon"><i class="fa-regular fa-circle-question"></i></span><strong>Need a hand?</strong><small>Check the setup guide for help.</small><a href="/docs" target="_blank">Open documentation <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+        <div class="admin-profile"><span class="admin-avatar">AD</span><span><strong>Administrator</strong><small>Campus office</small></span><button type="button" aria-label="Administrator options" id="adminMenu"><i class="fa-solid fa-ellipsis"></i></button></div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+        <div class="breadcrumbs"><span>Workspace</span><i class="fa-solid fa-chevron-right"></i><strong id="breadcrumbCurrent">Overview</strong></div>
+        <div class="topbar-actions"><span class="connection-pill" id="connectionStatus"><span class="status-dot"></span><span>Checking connection</span></span><button class="icon-button" id="refreshButton" aria-label="Refresh data" title="Refresh data"><i class="fa-solid fa-rotate"></i></button><span class="topbar-divider"></span><button class="top-avatar" aria-label="Administrator profile">AD</button></div>
+      </header>
+      <div id="viewRoot" class="view-root" aria-live="polite"></div>
+    </main>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="js/dashboard.js" defer></script>
+  <script src="js/students.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
