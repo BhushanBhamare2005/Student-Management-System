@@ -2,24 +2,30 @@
   "name": "smart-student-management",
   "version": "1.0.0",
   "private": true,
-  "description": "MongoDB-backed college student administration dashboard",
+  "description": "Neon Postgres-backed college student administration dashboard",
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
     "seed": "node backend/seed/seedStudents.js",
-    "check": "node --check backend/server.js && node --check backend/controllers/studentController.js && node --check backend/controllers/departmentController.js"
+    "check": "node --check backend/server.js && node --check backend/app.js && node --check api/index.js && node --check backend/config/db.js && node --check backend/controllers/studentController.js && node --check backend/controllers/departmentController.js && node --check backend/middleware/errorMiddleware.js && node --check backend/middleware/validationMiddleware.js && node --check backend/validation/schemas.js && node --check backend/seed/seedStudents.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "^2.9.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "express-mongo-sanitize": "^2.2.0",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.0.0",
-    "mongoose": "^8.19.1"
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "@vercel/oidc": {
+      "@vercel/cli-config": "0.4.0"
+    }
   }
 }
