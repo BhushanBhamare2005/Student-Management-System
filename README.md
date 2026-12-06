@@ -59,9 +59,7 @@ Import `postman/Student-Management.postman_collection.json` and `postman/Student
 3. Add the Atlas connection string as `MONGODB_URI` in the backend environment. Keep credentials out of GitHub.
 4. Run `npm run seed` to load sample data, then verify `/api/health` returns `success: true`.
 
-## GitHub and Vercel
 
-GitHub `main` contains this MongoDB/Mongoose implementation. The existing Vercel production site remains on the separate Neon Postgres/Blob implementation and has not been changed. This MongoDB source branch does not include Vercel serverless configuration; do not run `vercel --prod` from this branch.
 
 ## Scope Notes
 
