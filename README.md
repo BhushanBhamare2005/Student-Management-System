@@ -80,15 +80,6 @@ This repository includes `vercel.json` and `api/index.js`; Vercel deploys the Ex
 
 The frontend and API share an origin on Vercel, so no separate frontend API URL or CORS origin is required. Vercel deployments do not receive the local `.env` file.
 
-## Troubleshooting
-
-- `MONGODB_URI is not configured`: configure the MongoDB connection string in your local `.env.local` file or Vercel environment variables.
-- MongoDB connection error: check the Atlas cluster status, database username/password, network access IP allow-list and connection string.
-- MongoDB authentication failed: verify the database user credentials and URL-encode special characters in the password.
-- CORS error on a separately hosted frontend: ensure `CLIENT_ORIGIN` exactly matches that deployed site origin, including `https://` and any `www` host.
-- Dashboard is empty: the database may be empty; run `npm run seed` with the MongoDB connection URI configured, or add records through the app.
-- Profile image too large: use an image no larger than 600 KB. Images are stored separately in private Blob and referenced by pathname in MongoDB.
-
 ## Scope Notes
 
 This assignment build has no authentication provider or role system; the administrator label is interface-only, and sign-out reports that no session is active.
