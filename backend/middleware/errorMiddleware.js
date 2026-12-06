@@ -1,3 +1,5 @@
+const mongoose = require('mongoose');
+
 function notFound(req, res, next) {
   res.status(404);
   next(new Error(`Route not found: ${req.method} ${req.originalUrl}`));
@@ -8,17 +10,20 @@ function errorHandler(error, req, res, next) {
   let message = error.message || 'An unexpected server error occurred.';
   let details;
 
-  if (error.name === 'ZodError') {
+  if (mongoose.connection.readyState !== 1 && error.name === 'MongooseError') {
+    status = 503;
+    message = 'Database is unavailable. Please try again when the connection is restored.';
+  } else if (error.name === 'ValidationError') {
     status = 400;
-    details = error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message }));
+    details = Object.values(error.errors).map((item) => ({ field: item.path, message: item.message }));
     message = 'Please correct the highlighted fields.';
-  } else if (error.code === '23505') {
+  } else if (error.code === 11000) {
     status = 409;
-    const field = String(error.constraint || '').replace(/^(students|departments)_/, '').replace(/_key$/, '').replaceAll('_', ' ') || 'field';
+    const field = Object.keys(error.keyPattern || {})[0] || 'field';
     message = `${field} is already in use.`;
-  } else if (['23502', '23503', '23514', '22P02'].includes(error.code)) {
+  } else if (error.name === 'CastError') {
     status = 400;
-    message = error.code === '23503' ? 'Choose a department that exists.' : 'The submitted data is invalid.';
+    message = 'The supplied identifier or value is invalid.';
   } else if (error.type === 'entity.parse.failed') {
     status = 400;
     message = 'Request body must contain valid JSON.';

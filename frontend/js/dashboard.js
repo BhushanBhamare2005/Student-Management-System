@@ -74,7 +74,7 @@
       root.querySelector('#exportQuick').addEventListener('click', () => window.exportStudents());
       root.querySelectorAll('[data-action="view"]').forEach((button) => button.addEventListener('click', () => window.openStudentProfile(button.dataset.id)));
     } catch (error) {
-      root.innerHTML = `<section class="error-state"><span class="error-symbol"><i class="fa-solid fa-plug-circle-xmark"></i></span><p class="eyebrow">CONNECTION NEEDED</p><h1>We can’t reach your records yet</h1><p>${escapeHtml(error.message)} Configure <code>DATABASE_URL</code> for Neon Postgres, then refresh.</p><button class="button button-primary" id="retryDashboard"><i class="fa-solid fa-rotate"></i> Try again</button></section>`;
+      root.innerHTML = `<section class="error-state"><span class="error-symbol"><i class="fa-solid fa-plug-circle-xmark"></i></span><p class="eyebrow">CONNECTION NEEDED</p><h1>We can’t reach your records yet</h1><p>${escapeHtml(error.message)} Start MongoDB, configure <code>MONGODB_URI</code>, then refresh.</p><button class="button button-primary" id="retryDashboard"><i class="fa-solid fa-rotate"></i> Try again</button></section>`;
       root.querySelector('#retryDashboard').addEventListener('click', loadDashboard);
     }
   }
