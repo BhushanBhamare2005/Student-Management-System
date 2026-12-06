@@ -51,12 +51,6 @@ a { color: inherit; text-decoration: none; }
 .secondary-caption { margin-top: 30px; }
 .logout-link { margin-top: 2px; }
 .sidebar-bottom { margin-top: auto; }
-.help-card { border: 1px solid rgba(233, 245, 241, .12); border-radius: 7px; padding: 12px; display: grid; justify-items: start; gap: 5px; background: rgba(255,255,255,.035); }
-.help-icon { display: grid; place-items: center; color: #e9a477; height: 25px; width: 25px; background: rgba(233, 164, 119, .12); border-radius: 6px; margin-bottom: 3px; }
-.help-card strong { font-size: 11px; }
-.help-card small { color: #a9bdc1; font-size: 10px; }
-.help-card a { color: #f0ab7c; font-size: 10px; margin-top: 4px; }
-.help-card a i { font-size: 9px; margin-left: 4px; }
 .admin-profile { display: flex; align-items: center; gap: 9px; padding: 15px 4px 2px; }
 .admin-avatar, .top-avatar { display: grid; place-items: center; background: #d7e1d8; color: #36575c; font-weight: 700; border-radius: 50%; }
 .admin-avatar { width: 32px; height: 32px; font-size: 10px; }
